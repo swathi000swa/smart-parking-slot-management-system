@@ -13,12 +13,7 @@ import AdminView from "./admin-view";
 import BookingDialog from "./booking-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
-const locations: Location[] = [
-  { id: "downtown", name: "Downtown Garage", totalSpaces: 30 },
-  { id: "airport", name: "Airport Lot A", totalSpaces: 50 },
-  { id: "mall", name: "Mall of America", totalSpaces: 100 },
-];
+import { locations } from "@/lib/locations";
 
 const mockUsers: User[] = [
   { id: 1, email: "admin@parksmart.io", lastLogin: new Date(Date.now() - 5 * 60 * 1000), role: "admin" },
@@ -45,14 +40,16 @@ export default function DashboardClient({ role }: { role: Role }) {
   }, [role]);
 
   useEffect(() => {
-    setParkingSpaces(
-      Array.from({ length: currentLocation.totalSpaces }, (_, i) => ({
-        id: i + 1,
-        status: "available",
-      }))
-    );
-    setAiResult(null);
-  }, [currentLocation]);
+    if (isClient) {
+      setParkingSpaces(
+        Array.from({ length: currentLocation.totalSpaces }, (_, i) => ({
+          id: i + 1,
+          status: "available",
+        }))
+      );
+      setAiResult(null);
+    }
+  }, [currentLocation, isClient]);
 
   const handleAnalyzeParking = async () => {
     setIsAiLoading(true);
@@ -159,7 +156,7 @@ export default function DashboardClient({ role }: { role: Role }) {
             </div>
           </CardHeader>
           <CardContent>
-            <ParkingGrid spaces={parkingSpaces} onSelectSpace={handleOpenBooking} />
+            {isClient ? <ParkingGrid spaces={parkingSpaces} onSelectSpace={handleOpenBooking} /> : <div>Loading...</div>}
           </CardContent>
         </Card>
       </div>

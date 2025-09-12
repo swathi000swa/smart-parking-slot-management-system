@@ -1,0 +1,7 @@
+{
+  "locations": [
+    { "id": "main-street", "name": "Main Street Lot", "totalSpaces": 50 },
+    { "id": "city-center", "name": "City Center Garage", "totalSpaces": 120 },
+    { "id": "riverside", "name": "Riverside Parking", "totalSpaces": 75 }
+  ]
+}
