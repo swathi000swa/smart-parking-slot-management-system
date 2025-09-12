@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  reactStrictMode: true,
+  experimental: {
+    reactDomDevelopment: true,
+  },
   images: {
     remotePatterns: [
       {
