@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "login-bg",
-      "description": "A dark, stylish photo of a car at night, setting a modern tone for the login screen.",
-      "imageUrl": "https://picsum.photos/seed/login/1920/1080",
-      "imageHint": "car night"
+      "description": "A sleek, modern German car on a city street at night, creating a premium feel for the login screen.",
+      "imageUrl": "https://picsum.photos/seed/german-car/1920/1080",
+      "imageHint": "german car"
     },
     {
       "id": "dashboard-bg",
