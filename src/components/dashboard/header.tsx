@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { LogOut } from "lucide-react";
+import { LogOut, Star } from "lucide-react";
 import { ParkSmartIcon } from "../icons";
+import Link from "next/link";
 
 export default function Header() {
   const router = useRouter();
@@ -14,15 +15,23 @@ export default function Header() {
         <ParkSmartIcon className="h-10 w-10 text-primary-foreground" />
         <h1 className="text-2xl font-bold text-primary-foreground">ParkSmart</h1>
       </div>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => router.push("/login")}
-        className="text-primary-foreground hover:bg-white/10 hover:text-white"
-      >
-        <LogOut className="mr-2 h-4 w-4" />
-        Logout
-      </Button>
+      <div className="flex items-center gap-2">
+        <Link href="/reviews">
+          <Button variant="ghost" className="text-primary-foreground hover:bg-white/10 hover:text-white">
+            <Star className="mr-2 h-4 w-4" />
+            Reviews
+          </Button>
+        </Link>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/login")}
+          className="text-primary-foreground hover:bg-white/10 hover:text-white"
+        >
+          <LogOut className="mr-2 h-4 w-4" />
+          Logout
+        </Button>
+      </div>
     </header>
   );
 }

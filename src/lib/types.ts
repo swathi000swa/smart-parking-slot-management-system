@@ -19,3 +19,12 @@ export type User = {
   lastLogin: Date;
   role: Role;
 };
+
+export type Review = {
+  id: number;
+  name: string;
+  avatarUrl: string;
+  rating: number;
+  comment: string;
+  date: string;
+};

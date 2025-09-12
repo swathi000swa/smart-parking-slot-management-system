@@ -3,8 +3,8 @@
     {
       "id": "login-bg",
       "description": "A sleek, modern car on a road at night, creating a premium feel for the login screen.",
-      "imageUrl": "https://picsum.photos/seed/car-road/1920/1080",
-      "imageHint": "car road"
+      "imageUrl": "https://picsum.photos/seed/bmw-night/1920/1080",
+      "imageHint": "bmw night"
     },
     {
       "id": "dashboard-bg",
@@ -17,6 +17,12 @@
       "description": "A simulated camera feed overlooking a parking lot.",
       "imageUrl": "https://picsum.photos/seed/camera/640/480",
       "imageHint": "parking lot"
+    },
+    {
+      "id": "reviews-bg",
+      "description": "A stylish, modern city street, reflecting a premium customer experience.",
+      "imageUrl": "https://picsum.photos/seed/city-street/1920/1080",
+      "imageHint": "city street"
     }
   ]
 }
