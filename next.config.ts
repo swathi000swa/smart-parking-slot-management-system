@@ -9,9 +9,6 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   reactStrictMode: false,
-  experimental: {
-    reactDomDevelopment: true,
-  },
   images: {
     remotePatterns: [
       {
