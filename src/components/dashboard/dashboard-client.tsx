@@ -21,10 +21,12 @@ const mockUsers: User[] = [
   { id: 3, email: "user2@example.com", lastLogin: new Date(Date.now() - 25 * 60 * 1000), role: "user" },
 ];
 
+let bookings: Booking[] = [];
+
 export default function DashboardClient({ role }: { role: Role }) {
   const { toast } = useToast();
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [currentBookings, setCurrentBookings] = useState<Booking[]>(bookings);
   const [users, setUsers] = useState<User[]>([]);
   const [selectedSpace, setSelectedSpace] = useState<ParkingSpace | null>(null);
   const [aiResult, setAiResult] = useState<RealTimeParkingStatusOutput | null>(null);
@@ -110,7 +112,9 @@ export default function DashboardClient({ role }: { role: Role }) {
       locationId: currentLocation.id,
     };
 
-    setBookings((prev) => [...prev, newBooking]);
+    bookings = [...bookings, newBooking];
+    setCurrentBookings(bookings);
+
     setParkingSpaces((prev) =>
       prev.map((space) =>
         space.id === selectedSpace.id ? { ...space, status: "booked" } : space
@@ -194,7 +198,7 @@ export default function DashboardClient({ role }: { role: Role }) {
 
   return (
     <>
-      {role === "user" ? <UserView /> : <AdminView bookings={bookings} users={users} />}
+      {role === "user" ? <UserView /> : <AdminView bookings={currentBookings} users={users} />}
       {selectedSpace && (
         <BookingDialog
           space={selectedSpace}
