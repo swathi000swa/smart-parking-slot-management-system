@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "login-bg",
+      "description": "A dark, stylish photo of a car at night, setting a modern tone for the login screen.",
+      "imageUrl": "https://picsum.photos/seed/login/1920/1080",
+      "imageHint": "car night"
+    },
+    {
+      "id": "dashboard-bg",
+      "description": "An empty, well-lit underground parking garage, representing the parking management system.",
+      "imageUrl": "https://picsum.photos/seed/dash/1920/1080",
+      "imageHint": "parking garage"
+    },
+    {
+      "id": "camera-feed",
+      "description": "A simulated camera feed overlooking a parking lot.",
+      "imageUrl": "https://picsum.photos/seed/camera/640/480",
+      "imageHint": "parking lot"
+    }
+  ]
 }
