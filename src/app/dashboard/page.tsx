@@ -8,7 +8,7 @@ export default function DashboardPage({
 }: {
   searchParams: { role?: string };
 }) {
-  const role = searchParams.role === 'admin' ? 'admin' : 'user';
+  const role = searchParams.role || 'user';
   const dashboardBg = placeholderImages.find(p => p.id === 'dashboard-bg');
 
   return (
