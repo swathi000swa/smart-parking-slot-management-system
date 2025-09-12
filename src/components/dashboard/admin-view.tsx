@@ -1,3 +1,7 @@
+
+"use client";
+
+import { useState, useEffect } from "react";
 import type { Booking, User } from "@/lib/types";
 import {
   Card,
@@ -24,6 +28,12 @@ interface AdminViewProps {
 }
 
 export default function AdminView({ bookings, users }: AdminViewProps) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
       <Card className="bg-card/80 backdrop-blur-sm">
@@ -45,7 +55,7 @@ export default function AdminView({ bookings, users }: AdminViewProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {bookings.length > 0 ? (
+              {isClient && bookings.length > 0 ? (
                 bookings.map((booking) => (
                   <TableRow key={booking.spaceId}>
                     <TableCell>
@@ -81,7 +91,7 @@ export default function AdminView({ bookings, users }: AdminViewProps) {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {users.length > 0 ? (
+            {isClient && users.length > 0 ? (
               users.map((user) => (
                 <div key={user.id} className="flex items-center gap-4 p-2 rounded-lg hover:bg-muted/50">
                    <Avatar>

@@ -30,8 +30,10 @@ export default function DashboardClient({ role }: { role: Role }) {
   const [selectedSpace, setSelectedSpace] = useState<ParkingSpace | null>(null);
   const [aiResult, setAiResult] = useState<RealTimeParkingStatusOutput | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     setParkingSpaces(
       Array.from({ length: TOTAL_SPACES }, (_, i) => ({
         id: i + 1,
@@ -154,6 +156,10 @@ export default function DashboardClient({ role }: { role: Role }) {
       </div>
     </div>
   );
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <>
