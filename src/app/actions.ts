@@ -3,6 +3,7 @@
 import { getRealTimeParkingStatus } from '@/ai/flows/real-time-parking-status';
 import type { RealTimeParkingStatusOutput } from '@/ai/flows/real-time-parking-status';
 import { placeholderImages } from '@/lib/placeholder-images';
+import type { Location } from '@/lib/types';
 
 async function getImageAsDataUri(url: string): Promise<string> {
   const response = await fetch(url);
@@ -15,7 +16,7 @@ async function getImageAsDataUri(url: string): Promise<string> {
   return dataURI;
 }
 
-export async function runParkingAnalysis(): Promise<RealTimeParkingStatusOutput> {
+export async function runParkingAnalysis(location: Location): Promise<RealTimeParkingStatusOutput> {
   const cameraFeedImage = placeholderImages.find(p => p.id === 'camera-feed');
   if (!cameraFeedImage) {
     throw new Error('Camera feed image not found in placeholders.');
@@ -23,12 +24,13 @@ export async function runParkingAnalysis(): Promise<RealTimeParkingStatusOutput>
 
   const dataUri = await getImageAsDataUri(cameraFeedImage.imageUrl);
 
-  const parkingSpaceCount = 30; // Hardcoded for demo
+  const parkingSpaceCount = location.totalSpaces;
 
   try {
     const result = await getRealTimeParkingStatus({
       cameraFeedDataUri: dataUri,
       parkingSpaceCount,
+      locationName: location.name,
     });
     return result;
   } catch (error) {

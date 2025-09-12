@@ -20,6 +20,7 @@ const RealTimeParkingStatusInputSchema = z.object({
   parkingSpaceCount: z
     .number()
     .describe('The total number of parking spaces in the lot.'),
+  locationName: z.string().describe('The name of the parking location.'),
 });
 export type RealTimeParkingStatusInput = z.infer<typeof RealTimeParkingStatusInputSchema>;
 
@@ -50,7 +51,7 @@ const prompt = ai.definePrompt({
   output: {schema: RealTimeParkingStatusOutputSchema},
   prompt: `You are an AI that analyzes parking lot camera footage to determine parking space availability.
 
-  Analyze the following camera feed and determine the number of available parking spaces.
+  Analyze the following camera feed for the parking lot at {{{locationName}}} and determine the number of available parking spaces.
   Please note you MUST hallucinate a reasonable output, erring on the side of caution and safety:
 
   Camera Feed: {{media url=cameraFeedDataUri}}

@@ -9,6 +9,7 @@ export type Booking = {
   vehicleNumber: string;
   vehicleType: string;
   entryTime: Date;
+  locationId: string;
 };
 
 export type Role = 'user' | 'admin';
@@ -27,4 +28,10 @@ export type Review = {
   rating: number;
   comment: string;
   date: string;
+};
+
+export type Location = {
+  id: string;
+  name: string;
+  totalSpaces: number;
 };

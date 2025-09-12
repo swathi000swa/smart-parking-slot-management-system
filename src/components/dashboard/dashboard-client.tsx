@@ -2,20 +2,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import type { Role, ParkingSpace, Booking, User } from "@/lib/types";
+import type { Role, ParkingSpace, Booking, User, Location } from "@/lib/types";
 import type { RealTimeParkingStatusOutput } from "@/ai/flows/real-time-parking-status";
 import { runParkingAnalysis } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Zap } from "lucide-react";
+import { Loader2, Zap, MapPin } from "lucide-react";
 import ParkingGrid from "./parking-grid";
 import AdminView from "./admin-view";
 import BookingDialog from "./booking-dialog";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-const TOTAL_SPACES = 30;
+const locations: Location[] = [
+  { id: "downtown", name: "Downtown Garage", totalSpaces: 30 },
+  { id: "airport", name: "Airport Lot A", totalSpaces: 50 },
+  { id: "mall", name: "Mall of America", totalSpaces: 100 },
+];
 
-// Mock user data for demonstration
 const mockUsers: User[] = [
   { id: 1, email: "admin@parksmart.io", lastLogin: new Date(Date.now() - 5 * 60 * 1000), role: "admin" },
   { id: 2, email: "user1@example.com", lastLogin: new Date(Date.now() - 10 * 60 * 1000), role: "user" },
@@ -31,30 +35,35 @@ export default function DashboardClient({ role }: { role: Role }) {
   const [aiResult, setAiResult] = useState<RealTimeParkingStatusOutput | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [currentLocation, setCurrentLocation] = useState<Location>(locations[0]);
 
   useEffect(() => {
     setIsClient(true);
-    setParkingSpaces(
-      Array.from({ length: TOTAL_SPACES }, (_, i) => ({
-        id: i + 1,
-        status: "available",
-      }))
-    );
     if (role === 'admin') {
       setUsers(mockUsers);
     }
   }, [role]);
 
+  useEffect(() => {
+    setParkingSpaces(
+      Array.from({ length: currentLocation.totalSpaces }, (_, i) => ({
+        id: i + 1,
+        status: "available",
+      }))
+    );
+    setAiResult(null);
+  }, [currentLocation]);
+
   const handleAnalyzeParking = async () => {
     setIsAiLoading(true);
     setAiResult(null);
     try {
-      const result = await runParkingAnalysis();
+      const result = await runParkingAnalysis(currentLocation);
       setAiResult(result);
       updateSpacesFromAI(result.occupiedSpaces);
       toast({
         title: "Analysis Complete",
-        description: `Found ${result.availableSpaces} available spaces. Confidence: ${result.confidenceLevel}.`,
+        description: `Found ${result.availableSpaces} available spaces at ${currentLocation.name}. Confidence: ${result.confidenceLevel}.`,
       });
     } catch (error) {
       console.error("AI analysis failed:", error);
@@ -76,7 +85,7 @@ export default function DashboardClient({ role }: { role: Role }) {
 
       let occupiedPlaced = 0;
       while (occupiedPlaced < occupiedCount) {
-        const randomIndex = Math.floor(Math.random() * TOTAL_SPACES);
+        const randomIndex = Math.floor(Math.random() * currentLocation.totalSpaces);
         if (newSpaces[randomIndex].status === 'available') {
           newSpaces[randomIndex].status = 'occupied';
           occupiedPlaced++;
@@ -94,13 +103,14 @@ export default function DashboardClient({ role }: { role: Role }) {
     setSelectedSpace(null);
   };
 
-  const handleConfirmBooking = (bookingDetails: Omit<Booking, 'entryTime' | 'spaceId'>) => {
+  const handleConfirmBooking = (bookingDetails: Omit<Booking, 'entryTime' | 'spaceId' | 'locationId'>) => {
     if (!selectedSpace) return;
 
     const newBooking: Booking = {
       ...bookingDetails,
       spaceId: selectedSpace.id,
       entryTime: new Date(),
+      locationId: currentLocation.id,
     };
 
     setBookings((prev) => [...prev, newBooking]);
@@ -111,18 +121,42 @@ export default function DashboardClient({ role }: { role: Role }) {
     );
     toast({
       title: "Booking Confirmed!",
-      description: `Parking space ${selectedSpace.id} is now yours.`,
+      description: `Parking space ${selectedSpace.id} at ${currentLocation.name} is now yours.`,
     });
     handleCloseBooking();
   };
   
+  const handleLocationChange = (locationId: string) => {
+    const newLocation = locations.find(l => l.id === locationId);
+    if (newLocation) {
+      setCurrentLocation(newLocation);
+    }
+  };
+
   const UserView = () => (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2">
         <Card className="bg-card/80 backdrop-blur-sm">
           <CardHeader>
-            <CardTitle className="text-2xl">Parking Availability</CardTitle>
-            <CardDescription>Click on an available space to book it.</CardDescription>
+            <div className="flex justify-between items-start">
+              <div>
+                <CardTitle className="text-2xl">Parking Availability</CardTitle>
+                <CardDescription>Click on an available space to book it.</CardDescription>
+              </div>
+              <div className="w-[200px]">
+                <Select value={currentLocation.id} onValueChange={handleLocationChange}>
+                  <SelectTrigger className="bg-background/80">
+                     <MapPin className="mr-2 h-4 w-4" />
+                    <SelectValue placeholder="Select Location" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {locations.map(loc => (
+                      <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             <ParkingGrid spaces={parkingSpaces} onSelectSpace={handleOpenBooking} />
@@ -133,7 +167,7 @@ export default function DashboardClient({ role }: { role: Role }) {
         <Card className="bg-card/80 backdrop-blur-sm sticky top-8">
           <CardHeader>
             <CardTitle>Real-time Status</CardTitle>
-            <CardDescription>Use AI to get the latest parking status.</CardDescription>
+            <CardDescription>Use AI to get the latest parking status for <span className="font-bold">{currentLocation.name}</span>.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Button onClick={handleAnalyzeParking} disabled={isAiLoading} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
