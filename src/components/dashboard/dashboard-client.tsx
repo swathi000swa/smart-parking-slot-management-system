@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import type { Role, ParkingSpace, Booking } from "@/lib/types";
+import type { Role, ParkingSpace, Booking, User } from "@/lib/types";
 import type { RealTimeParkingStatusOutput } from "@/ai/flows/real-time-parking-status";
 import { runParkingAnalysis } from "@/app/actions";
 import { Button } from "@/components/ui/button";
@@ -15,10 +15,18 @@ import { useToast } from "@/hooks/use-toast";
 
 const TOTAL_SPACES = 30;
 
+// Mock user data for demonstration
+const mockUsers: User[] = [
+  { id: 1, email: "admin@parksmart.io", lastLogin: new Date(Date.now() - 5 * 60 * 1000), role: "admin" },
+  { id: 2, email: "user1@example.com", lastLogin: new Date(Date.now() - 10 * 60 * 1000), role: "user" },
+  { id: 3, email: "user2@example.com", lastLogin: new Date(Date.now() - 25 * 60 * 1000), role: "user" },
+];
+
 export default function DashboardClient({ role }: { role: Role }) {
   const { toast } = useToast();
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [selectedSpace, setSelectedSpace] = useState<ParkingSpace | null>(null);
   const [aiResult, setAiResult] = useState<RealTimeParkingStatusOutput | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
@@ -30,7 +38,10 @@ export default function DashboardClient({ role }: { role: Role }) {
         status: "available",
       }))
     );
-  }, []);
+    if (role === 'admin') {
+      setUsers(mockUsers);
+    }
+  }, [role]);
 
   const handleAnalyzeParking = async () => {
     setIsAiLoading(true);
@@ -146,7 +157,7 @@ export default function DashboardClient({ role }: { role: Role }) {
 
   return (
     <>
-      {role === "user" ? <UserView /> : <AdminView bookings={bookings} />}
+      {role === "user" ? <UserView /> : <AdminView bookings={bookings} users={users} />}
       {selectedSpace && (
         <BookingDialog
           space={selectedSpace}

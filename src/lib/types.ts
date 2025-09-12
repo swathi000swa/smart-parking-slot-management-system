@@ -12,3 +12,10 @@ export type Booking = {
 };
 
 export type Role = 'user' | 'admin';
+
+export type User = {
+  id: number;
+  email: string;
+  lastLogin: Date;
+  role: Role;
+};
