@@ -49,6 +49,19 @@ export default function DashboardClient({ role }: { role: Role }) {
           status: "available",
         }))
       );
+      // Update parking spaces with current bookings for the location
+      const locationBookings = bookings.filter(b => b.locationId === currentLocation.id);
+      setParkingSpaces(prevSpaces => {
+        const newSpaces = [...prevSpaces];
+        locationBookings.forEach(booking => {
+          const spaceIndex = newSpaces.findIndex(s => s.id === booking.spaceId);
+          if (spaceIndex !== -1) {
+            newSpaces[spaceIndex].status = 'booked';
+          }
+        });
+        return newSpaces;
+      });
+
       setAiResult(null);
     }
   }, [currentLocation, isClient]);
@@ -78,19 +91,24 @@ export default function DashboardClient({ role }: { role: Role }) {
 
   const updateSpacesFromAI = (occupiedCount: number) => {
     setParkingSpaces((prevSpaces) => {
-      const newSpaces = prevSpaces.map(space => 
-        space.status === 'occupied' ? { ...space, status: 'available' } : space
-      );
-
+      // Preserve 'booked' spaces
+      const availableSpaces = prevSpaces.filter(s => s.status === 'available');
+      const bookedSpaces = prevSpaces.filter(s => s.status === 'booked');
+      const otherSpaces = prevSpaces.filter(s => s.status === 'occupied');
+      
+      const newSpaces = [...availableSpaces, ...otherSpaces].map(space => ({...space, status: 'available'}));
+      
       let occupiedPlaced = 0;
-      while (occupiedPlaced < occupiedCount) {
-        const randomIndex = Math.floor(Math.random() * currentLocation.totalSpaces);
+      while (occupiedPlaced < occupiedCount && newSpaces.length > 0) {
+        const randomIndex = Math.floor(Math.random() * newSpaces.length);
         if (newSpaces[randomIndex].status === 'available') {
-          newSpaces[randomIndex].status = 'occupied';
-          occupiedPlaced++;
+            newSpaces[randomIndex].status = 'occupied';
+            occupiedPlaced++;
         }
       }
-      return newSpaces;
+      
+      // Re-integrate booked spaces and sort
+      return [...newSpaces, ...bookedSpaces].sort((a,b) => a.id - b.id);
     });
   };
 
@@ -198,7 +216,17 @@ export default function DashboardClient({ role }: { role: Role }) {
 
   return (
     <>
-      {role === "user" ? <UserView /> : <AdminView bookings={currentBookings} users={users} />}
+      {role === "user" ? (
+        <UserView />
+      ) : (
+        <AdminView
+          bookings={currentBookings}
+          users={users}
+          parkingSpaces={parkingSpaces}
+          currentLocation={currentLocation}
+          onLocationChange={handleLocationChange}
+        />
+      )}
       {selectedSpace && (
         <BookingDialog
           space={selectedSpace}
