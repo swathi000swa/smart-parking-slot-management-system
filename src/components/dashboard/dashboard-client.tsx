@@ -39,7 +39,9 @@ export default function DashboardClient({ role }: { role: Role }) {
     if (role === 'admin') {
       setUsers(mockUsers);
     }
-  }, [role]);
+    // Sync state with module-level bookings array
+    setCurrentBookings(bookings);
+  }, [role, isClient]);
 
   useEffect(() => {
     if (isClient) {
