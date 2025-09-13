@@ -3,7 +3,7 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Header from '@/components/dashboard/header';
 
-export default function DashboardPage({
+export default async function DashboardPage({
   searchParams,
 }: {
   searchParams: { role?: string };
