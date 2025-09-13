@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { locations } from "@/lib/locations";
+import { format } from "date-fns";
 
 interface AdminViewProps {
   bookings: Booking[];
@@ -113,7 +114,8 @@ export default function AdminView({
                   <TableHead className="w-[80px]">Space</TableHead>
                   <TableHead>Driver</TableHead>
                   <TableHead>Plate</TableHead>
-                  <TableHead>Entry Time</TableHead>
+                  <TableHead>Booking Date</TableHead>
+                  <TableHead>Booking Time</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -127,14 +129,15 @@ export default function AdminView({
                         {booking.name}
                       </TableCell>
                       <TableCell>{booking.vehicleNumber}</TableCell>
-                      <TableCell>
-                        {new Date(booking.entryTime).toLocaleTimeString()}
+                       <TableCell>
+                        {format(new Date(booking.bookingDate), "PPP")}
                       </TableCell>
+                      <TableCell>{booking.bookingTime}</TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center">
+                    <TableCell colSpan={5} className="text-center">
                       No bookings for this location yet.
                     </TableCell>
                   </TableRow>

@@ -10,6 +10,8 @@ export type Booking = {
   vehicleType: string;
   entryTime: Date;
   locationId: string;
+  bookingDate: Date;
+  bookingTime: string;
 };
 
 export type Role = 'user' | 'admin';

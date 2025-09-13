@@ -14,6 +14,8 @@ import BookingDialog from "./booking-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { locations } from "@/lib/locations";
+import type { bookingSchema } from "@/lib/schemas";
+import type * as z from "zod";
 
 const mockUsers: User[] = [
   { id: 1, email: "admin@parksmart.io", lastLogin: new Date(Date.now() - 5 * 60 * 1000), role: "admin" },
@@ -122,7 +124,7 @@ export default function DashboardClient({ role }: { role: Role }) {
     setSelectedSpace(null);
   };
 
-  const handleConfirmBooking = (bookingDetails: Omit<Booking, 'entryTime' | 'spaceId' | 'locationId'>) => {
+  const handleConfirmBooking = (bookingDetails: z.infer<typeof bookingSchema>) => {
     if (!selectedSpace) return;
 
     const newBooking: Booking = {

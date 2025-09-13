@@ -1,7 +1,7 @@
 {
   "locations": [
     {"id":"RLJIT", "name": "RLJIT parking lot", "totalSpaces": 50 },
-    { "id": "DODBALLAPURA", "name": "DODBALLAPURA bus stand", "totalSpaces": 120 },
-    { "id": "RAILWAY STATION", "name": "RAILWAY station parking lot", "totalSpaces": 75 }
+    { "id": "DODBALLAPURA", "name": "DODBALLAPURA bus stand", "totalSpaces": 60 },
+    { "id": "RAILWAY STATION", "name": "RAILWAY station parking lot", "totalSpaces": 70 }
   ]
 }
